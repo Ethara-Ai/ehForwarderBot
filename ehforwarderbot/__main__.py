@@ -56,60 +56,7 @@ exit_event = threading.Event()  # triggered on exit to block the main thread
 
 
 def stop_gracefully(*_, **__):
-    global signal_call_counter, trace_threads, monitoring_thread
-    signal_call_counter += 1
-    logger = logging.getLogger(__name__)
-
-    if trace_threads:
-        from hanging_threads import start_monitoring
-        if signal_call_counter == 1:
-            logger.critical(
-                "Thread monitoring is started. "
-                "Hanging threads will be reported every 10 seconds.\n"
-                "If you see a thread keeps showing for multiple "
-                "occurrences, please report it to the developer.\n\n"
-                "Press Ctrl-C again to stop reporting, "
-                "press another 3 times to force quit EFB."
-            )
-            monitoring_thread = start_monitoring()
-        elif monitoring_thread is not None and monitoring_thread.is_alive():
-            monitoring_thread.stop()
-            logger.critical(
-                "Thread report is now stopped, "
-                "press Ctrl-C for 3 times to force quit EFB."
-            )
-
-    if signal_call_counter >= MAX_SIG_CALL_BEFORE_FORCE_EXIT:
-        logger.error(
-            "5 consequent exit signals detected.\n"
-            "Force exiting EFB without cleaning up.\n"
-            "\n"
-            "If it has taken you too long to quit EFB, "
-            "it is most likely a bug with EFB or some of the modules enabled. "
-            "Please consider tracing the hanging thread using --trace-threads "
-            "argument, and report a bug to the developers."
-        )
-        exit(1)
-
-    # Stop the main thread from blocking.
-    if not exit_event.is_set():
-        exit_event.set()
-
-    # Wait for channels to stop polling.
-    if hasattr(coordinator, "master") and isinstance(coordinator.master, MasterChannel):
-        coordinator.master.stop_polling()
-        logger.debug("Stop signal sent to master: %s" % coordinator.master.channel_name)
-    else:
-        logger.info("Valid master channel is not found.")
-    for i in coordinator.slaves:
-        if isinstance(coordinator.slaves[i], SlaveChannel):
-            coordinator.slaves[i].stop_polling()
-            logger.debug("Stop signal sent to slave: %s" % coordinator.slaves[i].channel_name)
-    if coordinator.master_thread and coordinator.master_thread.is_alive():
-        coordinator.master_thread.join()
-    for i in coordinator.slave_threads.values():
-        if i.is_alive():
-            i.join()
+    pass
 
 
 def init(conf):

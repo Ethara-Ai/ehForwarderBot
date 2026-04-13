@@ -93,26 +93,7 @@ def send_message(msg: 'Message') -> Optional['Message']:
         includes the updated message ID if sent to a slave channel.
         Returns ``None`` if the message is not sent.
     """
-    global middlewares, master, slaves
-
-    if msg is None:
-        return
-
-    # Go through middlewares
-    for i in middlewares:
-        m = i.process_message(msg)
-        if m is None:
-            return None
-        msg = m
-
-    msg.verify()
-
-    if msg.deliver_to.channel_id == master.channel_id:
-        return master.send_message(msg)
-    elif msg.deliver_to.channel_id in slaves:
-        return slaves[msg.deliver_to.channel_id].send_message(msg)
-    else:
-        raise EFBChannelNotFound()
+    pass
 
 
 def send_status(status: 'Status'):
@@ -122,23 +103,7 @@ def send_status(status: 'Status'):
     Args:
         status (Status): The status
     """
-    global middlewares, master
-    if status is None:
-        return
-
-    s: 'Optional[Status]' = status
-
-    # Go through middlewares
-    for i in middlewares:
-        s = i.process_status(cast('Status', s))
-        if s is None:
-            return
-
-    status = cast('Status', s)
-
-    status.verify()
-
-    status.destination_channel.send_status(status)
+    pass
 
 
 def get_module_by_id(module_id: ModuleID) -> Union[Channel, Middleware]:
@@ -154,12 +119,4 @@ def get_module_by_id(module_id: ModuleID) -> Union[Channel, Middleware]:
     Raises:
         NameError: When the module is not found.
     """
-    with suppress(NameError):
-        if master.channel_id == module_id:
-            return master
-    if module_id in slaves:
-        return slaves[module_id]
-    for i in middlewares:
-        if i.middleware_id == module_id:
-            return i
-    raise NameError("Module ID {} is not found".format(module_id))
+    pass

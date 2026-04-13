@@ -64,8 +64,7 @@ class LinkAttribute(MessageAttribute):
                "({attr.image}) @ {attr.url}>".format(attr=self)
 
     def verify(self):
-        assert self.url, "URL does is empty"
-        assert self.title, "Title is empty"
+        pass
 
 
 class LocationAttribute(MessageAttribute):
@@ -94,8 +93,7 @@ class LocationAttribute(MessageAttribute):
         return "<LocationAttribute: {attr.latitude}, {attr.longitude}>".format(attr=self)
 
     def verify(self):
-        assert isinstance(self.latitude, float), f"Latitude {self.latitude!r} is not a float."
-        assert isinstance(self.longitude, float), f"Longitude {self.longitude!r} is not a float."
+        pass
 
 
 class MessageCommand:
@@ -147,14 +145,7 @@ class MessageCommand:
         )
 
     def verify(self):
-        assert isinstance(self.name, str) and self.name, \
-            f"name {self.name!r} must be a non-empty string."
-        assert isinstance(self.callable_name, str) and self.callable_name, \
-            f"callable {self.callable_name!r} must be a non-empty string."
-        assert isinstance(self.args, CCollection), \
-            f"args {self.args!r} must be a collection."
-        assert isinstance(self.kwargs, CMapping), \
-            f"kwargs {self.kwargs!r} must be a mapping."
+        pass
 
 
 class MessageCommands(List[MessageCommand]):
@@ -176,10 +167,7 @@ class MessageCommands(List[MessageCommand]):
         self.verify()
 
     def verify(self):
-        assert len(self) > 0, "There must be at least one command in the list."
-        for i in self:
-            assert isinstance(i, MessageCommand), f"{i!r} is not in MessageCommand type."
-            i.verify()
+        pass
 
 
 class StatusAttribute(MessageAttribute):
@@ -239,10 +227,7 @@ class StatusAttribute(MessageAttribute):
         return "<StatusAttribute: {attr.status_type} @ {attr.timeout}ms>".format(attr=self)
 
     def verify(self):
-        assert isinstance(self.status_type, self.Types), \
-            f"Status type is invalid."
-        assert isinstance(self.timeout, int) and self.timeout >= 0, \
-            "Timeout {self.timeout!r} must be a non-negative integer."
+        pass
 
 
 class Substitutions(Dict[Tuple[int, int], Union[Chat, ChatMember]]):
@@ -277,9 +262,7 @@ class Substitutions(Dict[Tuple[int, int], Union[Chat, ChatMember]]):
     @staticmethod
     def _is_has_self(i: Union[Chat, ChatMember]) -> bool:
         """Check if a chat / chat member is/has the User Themself."""
-        if isinstance(i, Chat):
-            return i.has_self
-        return isinstance(i, SelfChatMember)
+        pass
 
     @property
     def is_mentioned(self) -> bool:
@@ -289,23 +272,10 @@ class Substitutions(Dict[Tuple[int, int], Union[Chat, ChatMember]]):
         message instead of a group member, you will also be considered
         mentioned if you are a member of the chat.
         """
-        return any(self._is_has_self(i) for i in self.values())
+        pass
 
     def verify(self):
-        for i in self:
-            assert isinstance(i, tuple) and len(i) == 2, f"Index {i!r} must be a tuple of length 2"
-            assert all(isinstance(j, int) for j in i), f"Index {i!r} must consist of 2 ints"
-            assert i[0] < i[1], f"First number {i[0]} must be less than the second number {i[1]}"
-            assert isinstance(self[i], (Chat, ChatMember)), f"Substitution {i} is neither a chat member not a chat."
-        ranges = sorted(self.keys())
-        if not ranges:
-            return
-        assert 0 <= ranges[0][0] < ranges[0][1], f"Index {ranges[0]} is invalid."
-        for i in range(1, len(ranges)):
-            assert 0 <= ranges[i][0] < ranges[i][1], f"Index {ranges[i]} is invalid."
-            assert ranges[i][0] >= ranges[i - 1][1], f"Index {ranges[i]} overlaps with {ranges[i - 1]}."
-        for i in self.values():
-            i.verify()
+        pass
 
 
 class Message:
@@ -464,23 +434,17 @@ class Message:
     @property
     def status(self) -> Optional[StatusAttribute]:
         """Get the status attributes of the current message, if available."""
-        if isinstance(self.attributes, StatusAttribute):
-            return self.attributes
-        return None
+        pass
 
     @property
     def link(self) -> Optional[LinkAttribute]:
         """Get the link attributes of the current message, if available."""
-        if isinstance(self.attributes, LinkAttribute):
-            return self.attributes
-        return None
+        pass
 
     @property
     def location(self) -> Optional[LocationAttribute]:
         """Get the location attributes of the current message, if available."""
-        if isinstance(self.attributes, LocationAttribute):
-            return self.attributes
-        return None
+        pass
 
     def __str__(self):
         return "<Message, {msg.author}@{msg.chat} [{msg.type.name}]: {msg.text}; {msg.uid}>".format(msg=self)
@@ -506,42 +470,7 @@ class Message:
         Raises:
             AssertionError: when the message is not valid
         """
-        assert isinstance(self.author, ChatMember), f"Author ({self.author!r}) is not valid."
-        self.author.verify()
-        assert isinstance(self.chat, Chat), f"Chat ({self.chat!r}) is not valid."
-        self.chat.verify()
-        assert isinstance(self.type, MsgType), \
-            f"Type ({self.type!r}) is not valid."
-        assert isinstance(self.deliver_to, Channel), \
-            f"deliver_to ({self.deliver_to!r}) is not valid."
-        if self.type in (MsgType.Voice, MsgType.File, MsgType.Image, MsgType.Sticker, MsgType.Video) and \
-                ((not self.edit) or (self.edit and self.edit_media)):
-            assert hasattr(self.file, "read") or not hasattr(self.file, "close"), \
-                f"File ({self.file!r}) is not valid."
-            assert self.mime or not isinstance(self.mime, str), \
-                f"MIME ({self.mime!r}) is not valid."
-            # Upstream type definition issue in python/typeshed
-            # TODO: remove `type: ignore` on next mypy update.
-            # Current mypy 0.790 includes typeshed from 28 Aug 2020 (5be9c71)
-            # https://github.com/python/mypy/tree/v0.790/mypy
-            # Fixed typeshed commit is on 27 Sep 2020 (076983e)
-            # https://github.com/python/typeshed/commit/076983eec45e739c68551cb6119fd7d85fd4afa9
-            assert self.path or not isinstance(self.path, (str, PathLike)), f"Path ({self.path!r}) is not valid."  # type: ignore
-        assert self.type != MsgType.Location or isinstance(self.attributes, LocationAttribute), \
-            f"Attribute of location message ({self.attributes!r}) is invalid."
-        assert self.type != MsgType.Link or isinstance(self.attributes, LinkAttribute), \
-            f"Attribute of link message ({self.attributes!r}) is invalid."
-        assert self.type != MsgType.Status or isinstance(self.attributes, StatusAttribute), \
-            f"Attribute of status message ({self.attributes!r}) is invalid."
-
-        if self.attributes:
-            self.attributes.verify()
-
-        if self.commands:
-            self.commands.verify()
-
-        if self.substitutions:
-            self.substitutions.verify()
+        pass
 
     def __getstate__(self):
         state = self.__dict__.copy()

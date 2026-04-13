@@ -208,12 +208,7 @@ class SlaveChannel(Channel, ABC):
             A dict of methods marked as additional features.
             Method can be called with ``get_extra_functions()["methodName"]()``.
         """
-        methods = {}
-        for mName in dir(self):
-            m = getattr(self, mName)
-            if callable(m) and getattr(m, "extra_fn", False):
-                methods[ExtraCommandName(mName)] = m
-        return methods
+        pass
 
     @abstractmethod
     def get_chat_picture(self, chat: 'Chat') -> BinaryIO:

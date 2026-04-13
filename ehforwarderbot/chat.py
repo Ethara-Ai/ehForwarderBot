@@ -122,18 +122,16 @@ class BaseChat(ABC):
 
     @property
     def id(self) -> ChatID:
-        warnings.warn("`id` property of a chat/member is deprecated, use `uid` instead.", DeprecationWarning)
-        return self.uid
+        pass
 
     @id.setter
     def id(self, val: ChatID):
-        warnings.warn("`id` property of a chat/member is deprecated, use `uid` instead.", DeprecationWarning)
-        self.uid = val
+        pass
 
     @property
     def display_name(self) -> str:
         """Shortcut property, equivalent to ``alias or name``"""
-        return self.alias or self.name
+        pass
 
     @property
     def long_name(self) -> str:
@@ -141,10 +139,7 @@ class BaseChat(ABC):
         Shortcut property, if alias exists, this will provide the alias with name
         in parenthesis. Otherwise, this will return the name
         """
-        if self.alias:
-            return "{0} ({1})".format(self.alias, self.name)
-        else:
-            return self.name
+        pass
 
     def copy(self: _BaseChatSelf) -> _BaseChatSelf:
         """Return a shallow copy of the object."""
@@ -249,8 +244,7 @@ class ChatMember(BaseChat):
         self.chat: 'Chat' = chat
 
     def verify(self):
-        super().verify()
-        assert isinstance(self.chat, Chat)
+        pass
 
     def __eq__(self, other):
         return (
@@ -484,7 +478,7 @@ class Chat(BaseChat, ABC):  # lgtm [py/missing-equals]
     @property
     def has_self(self) -> bool:
         """Indicate if this chat has yourself."""
-        return any(isinstance(member, SelfChatMember) for member in self.members)
+        pass
 
     def add_self(self) -> SelfChatMember:
         """Add self to the list of members.
@@ -492,12 +486,7 @@ class Chat(BaseChat, ABC):  # lgtm [py/missing-equals]
         Raises:
             AssertionError: When there is already a self in the list of members.
         """
-        if getattr(self, 'self', None) and isinstance(self.self, SelfChatMember):
-            return self.self
-        assert not any(isinstance(i, SelfChatMember) for i in self.members)
-        s = SelfChatMember(self)
-        self.members.append(s)
-        return s
+        pass
 
     def add_member(self, name: str, uid: ChatID, alias: Optional[str] = None,
                    id: ChatID = ChatID(""),
@@ -530,14 +519,7 @@ class Chat(BaseChat, ABC):  # lgtm [py/missing-equals]
             middleware (Optional[:class:`.Middleware`]): Initialize this chat as a part
                 of a middleware.
         """
-        if id:
-            warnings.warn("`id` argument is deprecated, use `uid` instead.", DeprecationWarning)
-            uid = uid or id
-        member = ChatMember(self, name=name, alias=alias, uid=uid,
-                            vendor_specific=vendor_specific, description=description,
-                            middleware=middleware)
-        self.members.append(member)
-        return member
+        pass
 
     def make_system_member(self, name: str = "", alias: Optional[str] = None, id: ChatID = ChatID(""),
                            uid: ChatID = ChatID(""),
@@ -560,9 +542,7 @@ class Chat(BaseChat, ABC):  # lgtm [py/missing-equals]
             middleware (Optional[:class:`.Middleware`]): Initialize this chat as a part
                 of a middleware.
         """
-        return SystemChatMember(self, name=name, alias=alias, id=id, uid=uid,
-                                vendor_specific=vendor_specific, description=description,
-                                middleware=middleware)
+        pass
 
     def add_system_member(self, name: str = "", alias: Optional[str] = None, id: ChatID = ChatID(""),
                           uid: ChatID = ChatID(""),
@@ -589,11 +569,7 @@ class Chat(BaseChat, ABC):  # lgtm [py/missing-equals]
             middleware (Optional[:class:`.Middleware`]): Initialize this chat as a part
                 of a middleware.
         """
-        member = self.make_system_member(name=name, alias=alias, id=id, uid=uid,
-                                         vendor_specific=vendor_specific, description=description,
-                                         middleware=middleware)
-        self.members.append(member)
-        return member
+        pass
 
     def get_member(self, member_id: ChatID) -> ChatMember:
         """Find a member of chat by its ID.
@@ -607,10 +583,7 @@ class Chat(BaseChat, ABC):  # lgtm [py/missing-equals]
         Raises:
             KeyError: when the ID provided is not found.
         """
-        for i in self.members:
-            if i.uid == member_id:
-                return i
-        raise KeyError
+        pass
 
     def __str__(self):
         return f"<{self.__class__.__name__}: {self.long_name} ({self.uid}) @ {self.channel_emoji}{self.module_name} ({self.module_id})>"
@@ -673,9 +646,7 @@ class PrivateChat(Chat):
         self.verify()
 
     def verify(self):
-        super().verify()
-        assert all(isinstance(member, ChatMember) for member in self.members), \
-            f"Some members of this chat is not a valid one: {self.members!r}"
+        pass
 
 
 class SystemChat(Chat):
@@ -717,8 +688,7 @@ class SystemChat(Chat):
         self.verify()
 
     def verify(self):
-        super().verify()
-        assert all(isinstance(member, ChatMember) for member in self.members)
+        pass
 
 
 class GroupChat(Chat):
@@ -758,5 +728,4 @@ class GroupChat(Chat):
         self.verify()
 
     def verify(self):
-        super().verify()
-        assert all(isinstance(member, ChatMember) for member in self.members)
+        pass

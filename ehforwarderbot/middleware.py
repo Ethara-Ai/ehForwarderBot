@@ -49,12 +49,7 @@ class Middleware(ABC):
             Dict[str, Callable]: A dict of methods marked as additional features.
             Method can be called with ``get_extra_functions()["methodName"]()``.
         """
-        methods = {}
-        for mName in dir(self):
-            m = getattr(self, mName)
-            if callable(m) and getattr(m, "extra_fn", False):
-                methods[ExtraCommandName(mName)] = m
-        return methods
+        pass
 
     def process_message(self, message: 'Message') -> Optional['Message']:
         """
@@ -66,7 +61,7 @@ class Middleware(ABC):
         Returns:
             Optional[:obj:`~.message.Message`]: Processed message or None if discarded.
         """
-        return message
+        pass
 
     def process_status(self, status: 'Status') -> Optional['Status']:
         """
@@ -78,4 +73,4 @@ class Middleware(ABC):
         Returns:
             Optional[:obj:`~.status.Status`]: Processed status or None if discarded.
         """
-        return status
+        pass

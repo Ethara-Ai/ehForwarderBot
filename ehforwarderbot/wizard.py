@@ -266,10 +266,7 @@ class KeyValueBullet(Bullet):
 
     # @keyhandler.register(NEWLINE_KEY)
     def accept(self, *args):
-        pos = self.pos
-        bullet.utils.moveCursorDown(len(self.choices) - pos)
-        self.pos = 0
-        return self.choices[pos], self.choices_id[pos]
+        pass
 
 
 class ReorderBullet(Bullet):
@@ -303,79 +300,23 @@ class ReorderBullet(Bullet):
 
     @keyhandler.register(ord('-'))
     def shift_up(self):
-        choices = len(self.choices)
-        if self.pos - 1 < 0 or self.pos >= choices - 2:
-            return
-        else:
-            self.choices[self.pos - 1], self.choices[self.pos] = self.choices[self.pos], self.choices[self.pos - 1]
-            bullet.utils.clearLine()
-            old_pos = self.pos
-            self.pos -= 1
-            self.printBullet(old_pos)
-            bullet.utils.moveCursorUp(1)
-            bullet.utils.clearLine()
-            self.printBullet(self.pos)
+        pass
 
     @keyhandler.register(ord('='))
     def shift_down(self):
-        choices = len(self.choices)
-        if self.pos >= choices - 3:
-            return
-        else:
-            self.choices[self.pos + 1], self.choices[self.pos] = self.choices[self.pos], self.choices[self.pos + 1]
-            bullet.utils.clearLine()
-            old_pos = self.pos
-            self.pos += 1
-            self.printBullet(old_pos)
-            bullet.utils.moveCursorDown(1)
-            bullet.utils.clearLine()
-            self.printBullet(self.pos)
+        pass
 
     @keyhandler.register(BACK_SPACE_KEY)
     def delete_item(self):
-        choices = len(self.choices)
-        if self.pos >= choices - 2:
-            return
-        self.choices.pop(self.pos)
-        self.choices_id.pop(self.pos)
-        bullet.utils.moveCursorUp(self.pos - 1)
-        bullet.utils.clearConsoleDown(choices)
-        bullet.utils.moveCursorUp(1)
-        for i in range(len(self.choices)):
-            bullet.utils.moveCursorDown(1)
-            self.printBullet(i)
-        bullet.utils.moveCursorUp(1)
+        pass
 
     # @keyhandler.register(NEWLINE_KEY)
     def accept_fork(self):
-        choices = len(self.choices)
-        if self.required and self.pos == choices - 1 and choices <= 2:
-            # Reject empty list
-            return None
-        if self.pos >= choices - 2:  # Add / Submit
-            pos = self.pos
-            bullet.utils.moveCursorDown(len(self.choices) - pos)
-            self.pos = 0
-            return self.choices[:-2], self.choices_id[:-2], self.choices_id[pos]
-        return None
+        pass
 
 
 def get_platform_name():
-    p = platform.system()
-    if p == "Linux":
-        # noinspection PyBroadException
-        try:
-            # noinspection PyDeprecation
-            return ' '.join(platform.linux_distribution()[:2])
-        except:  # lgtm [py/catch-base-exception]
-            # noinspection PyDeprecation
-            return ' '.join(platform.dist()[:2])
-    elif p == "Darwin":
-        return "macOS " + platform.mac_ver()[0]
-    elif p == "Windows":
-        return "Windows " + platform.win32_ver()[1]
-    else:
-        return ""
+    pass
 
 
 def build_search_query(query):

@@ -35,10 +35,7 @@ def extra(name: str, desc: str) -> Callable[..., Optional[str]]:
     """
 
     def attr_dec(f):
-        f.__setattr__("extra_fn", True)
-        f.__setattr__("name", name)
-        f.__setattr__("desc", desc)
-        return f
+        pass
 
     return attr_dec
 
@@ -153,4 +150,4 @@ class LogLevelFilter:
         self.max_level = max_level
 
     def filter(self, record: logging.LogRecord):
-        return self.min_level <= record.levelno <= self.max_level
+        pass

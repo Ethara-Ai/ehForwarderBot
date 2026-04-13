@@ -80,7 +80,7 @@ class ChatUpdates(Status):
                "Removed: {s.removed_chats}; Modified: {s.modified_chats}>".format(s=self)
 
     def verify(self):
-        assert isinstance(self.channel, SlaveChannel), f"Slave channel {self.channel!r} is not valid."
+        pass
 
     def __getstate__(self):
         state = super(ChatUpdates, self).__getstate__()
@@ -133,7 +133,7 @@ class MemberUpdates(Status):
                "Removed: {s.removed_chats}; Modified: {s.modified_chats}>".format(s=self)
 
     def verify(self):
-        assert isinstance(self.channel, SlaveChannel), f"Slave channel {self.channel!r} is not valid."
+        pass
 
     def __getstate__(self):
         state = super(MemberUpdates, self).__getstate__()
@@ -200,14 +200,7 @@ class MessageRemoval(Status):
                "-> {s.destination_channel.channel_name}>".format(s=self)
 
     def verify(self):
-        assert isinstance(self.source_channel, Channel), \
-            f"Source channel {self.source_channel!r} is not valid."
-        assert isinstance(self.destination_channel, Channel), \
-            f"Destination channel {self.destination_channel!r} is not valid."
-        assert isinstance(self.message, Message), \
-            f"Message {self.message!r} is not valid."
-        assert self.message.chat.module_id and self.message.chat.uid and self.message.uid, \
-            f"Message does not contain the minimum information required: {self.message!r}"
+        pass
 
     def __getstate__(self):
         state = super(MessageRemoval, self).__getstate__()
@@ -262,10 +255,7 @@ class ReactToMessage(Status):
         self.verify()
 
     def verify(self):
-        assert isinstance(self.chat, Chat), f"Chat {self.chat!r} is not valid."
-        assert self.msg_id, f"Message ID {self.msg_id!r} is not valid."
-        assert isinstance(self.destination_channel, SlaveChannel), \
-            f"Destination channel is not a slave channel, but {self.destination_channel}."
+        pass
 
 
 class MessageReactionsUpdate(Status):
@@ -305,9 +295,4 @@ class MessageReactionsUpdate(Status):
         self.verify()
 
     def verify(self):
-        assert isinstance(self.chat, Chat), f"Chat {self.chat!r} is not valid."
-
-        assert self.msg_id, f"Message ID {self.msg_id} is not valid."
-        for reaction, users in self.reactions.items():
-            for user in users:
-                assert isinstance(user, ChatMember), f"Expected reactor of {reaction} to be a ChatMember, but {user!r} found."
+        pass
